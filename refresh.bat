@@ -32,6 +32,9 @@ if not defined NODE_VERSION (
 )
 echo [OK] Node.js %NODE_VERSION%
 
+rem An inherited Electron Node mode prevents a graphical development window.
+set "ELECTRON_RUN_AS_NODE="
+
 if not exist "node_modules\@electron-forge\cli\dist\electron-forge.js" (
   set "ERROR_MESSAGE=Les dependances sont absentes. Lancez d'abord build.bat avec npm disponible."
   goto :refresh_error
@@ -57,9 +60,12 @@ for %%D in ("%NODE_EXE%") do set "PATH=%%~dpD;%PATH%"
 
 echo.
 echo L'application va s'ouvrir en mode developpement.
+echo Cette fenetre utilise directement les sources du projet.
+echo Le fichier out\notes-win32-x64\notes.exe reste la version du dernier build.
 echo Gardez cette fenetre ouverte : les changements JS et CSS seront
 echo appliques automatiquement, sans relancer build.bat.
 echo Utilisez Ctrl+C ici pour arreter le serveur.
+echo Si une exception apparait, conservez son message : le lancement a echoue.
 echo.
 
 "%NODE_EXE%" "node_modules\@electron-forge\cli\dist\electron-forge.js" start

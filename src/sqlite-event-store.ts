@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import type { AppState } from './app-state';
 
-type StreamType = 'subject' | 'group' | 'competency' | 'student' | 'assessment' | 'dictation' | 'dictation-result';
+type StreamType = 'subject' | 'group' | 'competency' | 'student' | 'assessment' | 'dictation' | 'dictation-result' | 'ceinture-category' | 'ceinture-achievement';
 type EventType = 'upsert' | 'tombstone';
 
 interface StoredEvent {
@@ -27,6 +27,8 @@ const emptyState = (): AppState => ({
   competencyStatuses: [],
   dictations: [],
   dictationResults: [],
+  ceintureCategories: [],
+  ceintureAchievements: [],
 });
 
 const assessmentCellKey = (studentId: string, competencyId: string): string =>
@@ -47,6 +49,11 @@ const mapsFor = (state: AppState): Record<StreamType, Map<string, unknown>> => (
   dictation: new Map(state.dictations.map((item) => [item.id, item])),
   'dictation-result': new Map(state.dictationResults.map((item) => [
     dictationResultCellKey(item.studentId, item.dictationId),
+    item,
+  ])),
+  'ceinture-category': new Map(state.ceintureCategories.map((item) => [item.id, item])),
+  'ceinture-achievement': new Map(state.ceintureAchievements.map((item) => [
+    JSON.stringify([item.studentId, item.categoryId, item.levelId]),
     item,
   ])),
 });
@@ -97,15 +104,19 @@ export class SqliteEventStore {
     const existingEventsSql = this.database.prepare(
       "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'events'",
     ).all()[0]?.sql;
-    if (typeof existingEventsSql === 'string' && !existingEventsSql.includes("'dictation'")) {
-      this.database.exec(`
+    if (typeof existingEventsSql === 'string' &&
+      (!existingEventsSql.includes("'dictation'") || !existingEventsSql.includes("'ceinture-category'"))) {
+      this.database.exec('BEGIN IMMEDIATE');
+      try {
+        this.database.exec(`
+        DROP VIEW IF EXISTS current_dictations;
         DROP VIEW IF EXISTS current_assessments;
         DROP VIEW IF EXISTS current_events;
         ALTER TABLE events RENAME TO events_before_dictations;
         CREATE TABLE events (
           sequence INTEGER PRIMARY KEY AUTOINCREMENT,
           stream_type TEXT NOT NULL CHECK (
-            stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result')
+            stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result', 'ceinture-category', 'ceinture-achievement')
           ),
           stream_key TEXT NOT NULL,
           event_type TEXT NOT NULL CHECK (event_type IN ('upsert', 'tombstone')),
@@ -119,6 +130,12 @@ export class SqliteEventStore {
         INSERT INTO events SELECT * FROM events_before_dictations;
         DROP TABLE events_before_dictations;
       `);
+        this.database.exec('COMMIT');
+      } catch (error) {
+        this.database.exec('ROLLBACK');
+        this.database.close();
+        throw error;
+      }
     }
     this.database.exec(`
       PRAGMA journal_mode = WAL;
@@ -127,7 +144,7 @@ export class SqliteEventStore {
       CREATE TABLE IF NOT EXISTS events (
         sequence INTEGER PRIMARY KEY AUTOINCREMENT,
         stream_type TEXT NOT NULL CHECK (
-          stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result')
+          stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result', 'ceinture-category', 'ceinture-achievement')
         ),
         stream_key TEXT NOT NULL,
         event_type TEXT NOT NULL CHECK (event_type IN ('upsert', 'tombstone')),
@@ -227,6 +244,8 @@ export class SqliteEventStore {
         case 'assessment': snapshot.competencyStatuses.push(payload as AppState['competencyStatuses'][number]); break;
         case 'dictation': snapshot.dictations.push(payload as AppState['dictations'][number]); break;
         case 'dictation-result': snapshot.dictationResults.push(payload as AppState['dictationResults'][number]); break;
+        case 'ceinture-category': snapshot.ceintureCategories.push(payload as AppState['ceintureCategories'][number]); break;
+        case 'ceinture-achievement': snapshot.ceintureAchievements.push(payload as AppState['ceintureAchievements'][number]); break;
       }
     });
 

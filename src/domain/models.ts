@@ -11,6 +11,8 @@ export type CompetencyEvaluationId = string;
 export type ManualNoteId = string;
 export type DictationId = string;
 export type DictationLevel = 1 | 2 | 3;
+export type CeintureCategoryId = string;
+export type CeintureLevelId = string;
 
 /** ISO-8601 date and time, for example: 2026-08-19T14:30:00.000Z. */
 export type IsoDateTime = string;
@@ -87,6 +89,28 @@ export interface StudentDictationResult {
   dictationId: DictationId;
   mistakeCount?: number;
   absent?: boolean;
+  updatedAt: IsoDateTime;
+}
+
+/** A named belt progression, ordered from the easiest to the hardest level. */
+export interface CeintureCategory {
+  id: CeintureCategoryId;
+  name: string;
+  levels: CeintureLevel[];
+  createdAt: IsoDateTime;
+}
+
+export interface CeintureLevel {
+  id: CeintureLevelId;
+  name: string;
+  sortOrder: number;
+}
+
+/** A checked cell means that the student has achieved this belt level. */
+export interface StudentCeintureAchievement {
+  studentId: StudentId;
+  categoryId: CeintureCategoryId;
+  levelId: CeintureLevelId;
   updatedAt: IsoDateTime;
 }
 

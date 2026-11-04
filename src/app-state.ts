@@ -6,6 +6,8 @@ import type {
   Dictation,
   Student,
   Subject,
+  CeintureCategory,
+  StudentCeintureAchievement,
 } from './domain';
 
 export interface AppState {
@@ -16,6 +18,8 @@ export interface AppState {
   competencyStatuses: StudentCompetencyStatus[];
   dictations: Dictation[];
   dictationResults: StudentDictationResult[];
+  ceintureCategories: CeintureCategory[];
+  ceintureAchievements: StudentCeintureAchievement[];
 }
 
 const STORAGE_KEY = 'carnet-classe-data-v1';
@@ -67,6 +71,8 @@ const initialState: AppState = {
   competencyStatuses: [],
   dictations: [],
   dictationResults: [],
+  ceintureCategories: [],
+  ceintureAchievements: [],
 };
 
 export const loadAppState = async (): Promise<AppState> => {
@@ -103,6 +109,8 @@ export const loadAppState = async (): Promise<AppState> => {
         : [],
       dictations: Array.isArray(parsedState.dictations) ? parsedState.dictations : [],
       dictationResults: Array.isArray(parsedState.dictationResults) ? parsedState.dictationResults : [],
+      ceintureCategories: Array.isArray(parsedState.ceintureCategories) ? parsedState.ceintureCategories : [],
+      ceintureAchievements: Array.isArray(parsedState.ceintureAchievements) ? parsedState.ceintureAchievements : [],
     };
     await window.storage.saveSnapshot(state);
     localStorage.removeItem(STORAGE_KEY);

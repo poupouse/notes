@@ -15,7 +15,7 @@ import {
 
 import { loadAppState, saveAppState, type AppState } from './app-state';
 import { CompetencyStatus } from './domain';
-import type { Competency, CompetencyGroup, Dictation, DictationLevel, Student } from './domain';
+import type { CeintureCategory, Competency, CompetencyGroup, Dictation, DictationLevel, Student } from './domain';
 import { buildStudentReportHtml, type StudentReportMetric, type StudentReportPage } from './student-report';
 import type { AppController, AppOptions, AppPage } from './ui/app-navigation';
 import type { AppModalField, AppModalOption } from './ui/app-modal';
@@ -25,6 +25,7 @@ import type {
   CompetencyItemSnapshot,
 } from './ui/competencies-page';
 import type { DictationsPageSnapshot } from './ui/dictations-page';
+import type { CeinturesPageSnapshot } from './ui/ceintures-page';
 import type { EvaluationsPageSnapshot } from './ui/evaluations-page';
 import type {
   StudentDetailSnapshot,
@@ -124,9 +125,11 @@ export const startApp = async (
   let studentSearch = '';
   let evaluationSearch = '';
   let dictationSearch = '';
+  let ceintureSearch = '';
   let evaluationGridRevision = 0;
   let evaluationSubjectId = state.subjects.find((subject) =>
     state.competencies.some((competency) => competency.subjectId === subject.id))?.id ?? state.subjects[0]?.id ?? '';
+  let selectedCeintureCategoryId = state.ceintureCategories[0]?.id ?? '';
   let evaluationGridApi: GridApi<EvaluationRow> | undefined;
   let pendingValidatedCell: { studentId: string; competencyId: string } | undefined;
   let pendingValidatedTimer: number | undefined;
@@ -712,6 +715,37 @@ export const startApp = async (
     };
   };
 
+  const orderedCeintureLevels = (category: CeintureCategory) => [...category.levels].sort((a, b) =>
+    a.sortOrder - b.sortOrder || category.levels.indexOf(a) - category.levels.indexOf(b));
+
+  const ceinturesSnapshot = (): CeinturesPageSnapshot => {
+    const query = ceintureSearch.trim().toLocaleLowerCase('fr');
+    const categories = state.ceintureCategories.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const selectedCategory = categories.find((category) => category.id === selectedCeintureCategoryId) ?? categories[0];
+    if (selectedCategory && selectedCategory.id !== selectedCeintureCategoryId) selectedCeintureCategoryId = selectedCategory.id;
+    const students = state.students.slice()
+      .filter((student) => student.firstName.toLocaleLowerCase('fr').includes(query))
+      .sort((a, b) => a.firstName.localeCompare(b.firstName, 'fr'));
+    return {
+      search: ceintureSearch,
+      totalStudentCount: state.students.length,
+      selectedCategoryName: selectedCategory?.name,
+      categories: categories.map((category) => ({
+        id: category.id,
+        name: category.name,
+        levels: orderedCeintureLevels(category),
+        selected: category.id === selectedCategory?.id,
+      })),
+      students: students.map((student) => ({
+        id: student.id,
+        firstName: student.firstName,
+        achievedLevelIds: state.ceintureAchievements
+          .filter((achievement) => achievement.studentId === student.id && achievement.categoryId === selectedCategory?.id)
+          .map((achievement) => achievement.levelId),
+      })),
+    };
+  };
+
   const dictationWordCounts = (dictation: Dictation): [number, number, number] => {
     const legacyWordCount = Math.max(1, dictation.totalWords ?? 1);
     return dictation.wordCountsByLevel ?? [legacyWordCount, legacyWordCount, legacyWordCount];
@@ -807,6 +841,7 @@ export const startApp = async (
     }
     options.onCompetenciesChange(page === 'competencies' ? competenciesSnapshot() : undefined);
     options.onDictationsChange(page === 'dictations' ? dictationsSnapshot() : undefined);
+    options.onCeinturesChange(page === 'ceintures' ? ceinturesSnapshot() : undefined);
     options.onEvaluationsChange(page === 'evaluations' ? evaluationsSnapshot() : undefined);
     options.onStudentsChange(page === 'students' ? studentsSnapshot() : undefined);
     options.onShellChange({
@@ -816,6 +851,7 @@ export const startApp = async (
         students: state.students.length,
         evaluations: state.competencyStatuses.length,
         dictations: state.dictations.length,
+        ceintures: state.ceintureCategories.length,
       },
     });
   };
@@ -1014,6 +1050,53 @@ export const startApp = async (
           console.error('Unable to export student report', exportError);
           error('Le PDF n’a pas pu être créé. Vérifiez l’emplacement choisi puis réessayez.');
         }
+      },
+    });
+  };
+
+  const defaultCeintureLevelNames = [
+    'blanche', 'jaune', 'orange', 'rose', 'vert clair', 'vert foncé',
+    'bleu clair', 'bleu foncé', 'violet', 'mauve', 'marron', 'noir', 'bronze', 'argent', 'or',
+  ];
+
+  const ceintureCategoryModal = (id?: string): void => {
+    const category = state.ceintureCategories.find((item) => item.id === id);
+    const levels = category
+      ? orderedCeintureLevels(category)
+      : defaultCeintureLevelNames.map((name, index) => ({ id: `new-${index}`, name, sortOrder: index }));
+    modal({
+      eyebrow: 'Évaluation / Ceinture',
+      title: category ? 'Modifier la catégorie' : 'Nouvelle catégorie de ceintures',
+      fields: [
+        field('Nom de la catégorie', 'name', category?.name, 'Ex. Tables de multiplication'),
+        {
+          kind: 'group',
+          className: 'ceinture-level-fields',
+          fields: levels.map((level, index) => field(`Couleur ${index + 1}`, `level-${level.id}`, level.name)),
+        },
+        { kind: 'message', text: 'Les couleurs sont affichées du plus facile au moins facile. Vous pouvez modifier leurs noms à tout moment.', className: 'form-hint' },
+      ],
+      submit: category ? 'Enregistrer' : 'Créer la catégorie',
+      save: (data) => {
+        const name = String(data.get('name') ?? '').trim();
+        const nextNames = levels.map((level) => String(data.get(`level-${level.id}`) ?? '').trim());
+        if (!name) return error('Indiquez un nom de catégorie.');
+        if (nextNames.some((levelName) => !levelName)) return error('Indiquez le nom de chaque couleur.');
+        if (category) {
+          category.name = name;
+          category.levels = levels.map((level, index) => ({ ...level, name: nextNames[index], sortOrder: index }));
+        } else {
+          const created = {
+            id: uid('ceinture-category'),
+            name,
+            levels: levels.map((level, index) => ({ id: uid('ceinture-level'), name: nextNames[index], sortOrder: index })),
+            createdAt: new Date().toISOString(),
+          };
+          state.ceintureCategories.push(created);
+          selectedCeintureCategoryId = created.id;
+        }
+        closeModal();
+        persist();
       },
     });
   };
@@ -1278,6 +1361,37 @@ export const startApp = async (
       },
       editResult: dictationResultModal,
     },
+    ceintures: {
+      setSearch(value) {
+        ceintureSearch = value;
+        render();
+      },
+      selectCategory(categoryId) {
+        if (state.ceintureCategories.some((category) => category.id === categoryId)) {
+          selectedCeintureCategoryId = categoryId;
+          render();
+        }
+      },
+      create: ceintureCategoryModal,
+      edit: ceintureCategoryModal,
+      remove(categoryId) {
+        confirmDeletion('Supprimer cette catégorie ?', 'Toutes les cases cochées de cette progression seront également supprimées.', () => {
+          state.ceintureCategories = state.ceintureCategories.filter((category) => category.id !== categoryId);
+          state.ceintureAchievements = state.ceintureAchievements.filter((achievement) => achievement.categoryId !== categoryId);
+          if (selectedCeintureCategoryId === categoryId) selectedCeintureCategoryId = state.ceintureCategories[0]?.id ?? '';
+          persist();
+        });
+      },
+      toggleAchievement(studentId, levelId) {
+        const category = state.ceintureCategories.find((item) => item.id === selectedCeintureCategoryId);
+        if (!category || !category.levels.some((level) => level.id === levelId) || !state.students.some((student) => student.id === studentId)) return;
+        const index = state.ceintureAchievements.findIndex((achievement) =>
+          achievement.studentId === studentId && achievement.categoryId === category.id && achievement.levelId === levelId);
+        if (index >= 0) state.ceintureAchievements.splice(index, 1);
+        else state.ceintureAchievements.push({ studentId, categoryId: category.id, levelId, updatedAt: new Date().toISOString() });
+        persist();
+      },
+    },
     students: {
       setSearch(value) {
         studentSearch = value;
@@ -1294,6 +1408,7 @@ export const startApp = async (
           state.students = state.students.filter((student) => student.id !== studentId);
           state.competencyStatuses = state.competencyStatuses.filter((item) => item.studentId !== studentId);
           state.dictationResults = state.dictationResults.filter((item) => item.studentId !== studentId);
+          state.ceintureAchievements = state.ceintureAchievements.filter((item) => item.studentId !== studentId);
           selectedStudentId = state.students[0]?.id ?? '';
           persist();
         });

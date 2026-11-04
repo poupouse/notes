@@ -6,12 +6,14 @@ import AppModalHost from './components/AppModalHost.vue';
 import AppSidebar from './components/AppSidebar.vue';
 import CompetenciesPage from './components/CompetenciesPage.vue';
 import DictationsPage from './components/DictationsPage.vue';
+import CeinturesPage from './components/CeinturesPage.vue';
 import EvaluationsPage from './components/EvaluationsPage.vue';
 import StudentsPage from './components/StudentsPage.vue';
 import type { AppController, AppPage, AppShellSnapshot } from './ui/app-navigation';
 import type { AppModalBridge, AppModalRequest } from './ui/app-modal';
 import type { CompetenciesPageSnapshot } from './ui/competencies-page';
 import type { DictationsPageSnapshot } from './ui/dictations-page';
+import type { CeinturesPageSnapshot } from './ui/ceintures-page';
 import type { EvaluationsPageSnapshot } from './ui/evaluations-page';
 import type { StudentsPageSnapshot } from './ui/students-page';
 
@@ -22,11 +24,13 @@ const shell = reactive<AppShellSnapshot>({
     students: 0,
     evaluations: 0,
     dictations: 0,
+    ceintures: 0,
   },
 });
 const modalRequest = shallowRef<AppModalRequest>();
 const competenciesSnapshot = shallowRef<CompetenciesPageSnapshot>();
 const dictationsSnapshot = shallowRef<DictationsPageSnapshot>();
+const ceinturesSnapshot = shallowRef<CeinturesPageSnapshot>();
 const evaluationsSnapshot = shallowRef<EvaluationsPageSnapshot>();
 const studentsSnapshot = shallowRef<StudentsPageSnapshot>();
 const modalError = ref('');
@@ -75,6 +79,13 @@ const editDictation = (id: string): void => controller?.dictations.edit(id);
 const removeDictation = (id: string): void => controller?.dictations.remove(id);
 const editDictationResult = (studentId: string, dictationId: string): void =>
   controller?.dictations.editResult(studentId, dictationId);
+const searchCeintures = (value: string): void => controller?.ceintures.setSearch(value);
+const selectCeintureCategory = (id: string): void => controller?.ceintures.selectCategory(id);
+const createCeintureCategory = (): void => controller?.ceintures.create();
+const editCeintureCategory = (id: string): void => controller?.ceintures.edit(id);
+const removeCeintureCategory = (id: string): void => controller?.ceintures.remove(id);
+const toggleCeintureAchievement = (studentId: string, levelId: string): void =>
+  controller?.ceintures.toggleAchievement(studentId, levelId);
 const searchStudents = (value: string): void => controller?.students.setSearch(value);
 const selectStudent = (id: string): void => controller?.students.select(id);
 const createStudent = (): void => controller?.students.create();
@@ -101,6 +112,9 @@ onMounted(async () => {
     },
     onDictationsChange(snapshot) {
       dictationsSnapshot.value = snapshot;
+    },
+    onCeinturesChange(snapshot) {
+      ceinturesSnapshot.value = snapshot;
     },
     onEvaluationsChange(snapshot) {
       evaluationsSnapshot.value = snapshot;
@@ -151,6 +165,16 @@ onBeforeUnmount(() => {
       @edit="editDictation"
       @remove="removeDictation"
       @edit-result="editDictationResult"
+    />
+    <CeinturesPage
+      v-if="shell.page === 'ceintures' && ceinturesSnapshot"
+      :snapshot="ceinturesSnapshot"
+      @search="searchCeintures"
+      @select-category="selectCeintureCategory"
+      @create="createCeintureCategory"
+      @edit="editCeintureCategory"
+      @remove="removeCeintureCategory"
+      @toggle-achievement="toggleCeintureAchievement"
     />
     <StudentsPage
       v-if="shell.page === 'students' && studentsSnapshot"

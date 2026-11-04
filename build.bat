@@ -78,7 +78,7 @@ if not errorlevel 1 (
 )
 
 echo [2/4] Verification du code...
-"%NODE_EXE%" "node_modules\eslint\bin\eslint.js" --ext .ts,.tsx .
+"%NODE_EXE%" "node_modules\eslint\bin\eslint.js" --ext .ts,.tsx,.vue .
 if errorlevel 1 (
   set "ERROR_MESSAGE=La verification ESLint a echoue."
   goto :build_error

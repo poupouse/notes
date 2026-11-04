@@ -70,7 +70,7 @@ const emit = defineEmits<{
       </button>
       <button
         class="nav-item"
-        :class="{ active: page === 'evaluations' || page === 'dictations' }"
+        :class="{ active: page === 'evaluations' || page === 'dictations' || page === 'ceintures' }"
         type="button"
         @click="emit('navigate', 'evaluations')"
       >
@@ -100,6 +100,19 @@ const emit = defineEmits<{
         <span>Dictée</span>
         <b><Badge
           :value="counts.dictations"
+          class="nav-count"
+        /></b>
+      </button>
+      <button
+        class="nav-item nav-subitem"
+        :class="{ active: page === 'ceintures' }"
+        type="button"
+        @click="emit('navigate', 'ceintures')"
+      >
+        <span class="nav-branch">↳</span>
+        <span>Ceinture</span>
+        <b><Badge
+          :value="counts.ceintures"
           class="nav-count"
         /></b>
       </button>

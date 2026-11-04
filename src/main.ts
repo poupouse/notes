@@ -26,6 +26,10 @@ const createWindow = () => {
 
   // and load the index.html of the app.
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    mainWindow.on('page-title-updated', (event, title) => {
+      event.preventDefault();
+      mainWindow.setTitle(`${title} — Développement (HMR)`);
+    });
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
     mainWindow.loadFile(
@@ -46,7 +50,9 @@ const isAppState = (value: unknown): value is AppState => {
     Array.isArray(candidate.students) &&
     Array.isArray(candidate.competencyStatuses) &&
     Array.isArray(candidate.dictations) &&
-    Array.isArray(candidate.dictationResults);
+    Array.isArray(candidate.dictationResults) &&
+    Array.isArray(candidate.ceintureCategories) &&
+    Array.isArray(candidate.ceintureAchievements);
 };
 
 const configureStorage = (): void => {
