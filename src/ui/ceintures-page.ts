@@ -2,6 +2,8 @@ export interface CeintureLevelSnapshot {
   id: string;
   name: string;
   sortOrder: number;
+  competencyCode?: string;
+  competencyLabel?: string;
 }
 
 export interface CeintureCategorySnapshot {

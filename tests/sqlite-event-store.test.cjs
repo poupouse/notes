@@ -44,8 +44,10 @@ for (const interrupted of [false, true]) {
     const state = store.loadSnapshot();
     assert.equal(state.students[0].firstName, 'Après');
     assert.deepEqual(state.dictations, []);
-    state.ceintureCategories.push({ id: 'belt', name: 'Calcul', levels: [{ id: 'white', name: 'blanche', sortOrder: 0 }], createdAt: '2026-01-04' });
+    state.competencies.push({ id: 'tables', subjectId: 'maths', name: 'Tables', nationalEducationNumber: 'C1' });
+    state.ceintureCategories.push({ id: 'belt', name: 'Calcul', levels: [{ id: 'white', name: 'blanche', sortOrder: 0, competencyId: 'tables' }], createdAt: '2026-01-04' });
     state.ceintureAchievements.push({ studentId: 'student-1', categoryId: 'belt', levelId: 'white', updatedAt: '2026-01-04' });
+    state.competencyStatuses.push({ studentId: 'student-1', competencyId: 'tables', status: 'validated', updatedAt: '2026-01-04' });
     store.replaceSnapshot(state);
     store.close();
     store = new SqliteEventStore(databasePath);

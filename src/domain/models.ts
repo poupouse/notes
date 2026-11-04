@@ -104,6 +104,8 @@ export interface CeintureLevel {
   id: CeintureLevelId;
   name: string;
   sortOrder: number;
+  /** Optional competency validated when this level is checked. */
+  competencyId?: CompetencyId;
 }
 
 /** A checked cell means that the student has achieved this belt level. */

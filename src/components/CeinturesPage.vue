@@ -146,6 +146,11 @@ const isAchieved = (student: CeintureStudentSnapshot, levelId: string): boolean 
                   />
                   <strong>{{ level.name }}</strong>
                   <small>{{ index + 1 }}</small>
+                  <small
+                    v-if="level.competencyLabel"
+                    class="ceinture-competency-link"
+                    :title="`${level.competencyLabel} · validation avec le code 1`"
+                  >{{ level.competencyCode || 'Compétence' }} → 1</small>
                 </div>
               </th>
             </tr>
