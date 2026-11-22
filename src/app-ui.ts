@@ -316,6 +316,7 @@ export const startApp = async (
           id: dictation.id,
           name: dictation.name,
           rate: typeof rate === 'number' ? rate : null,
+          absent: rate === 'absent',
           level: studentDictationLevel(student.id, dictation),
         };
       }),

@@ -23,6 +23,9 @@ const ticks = [0, 20, 40, 60, 80, 100];
 const height = top + plotHeight + bottom;
 
 const width = computed(() => Math.max(560, left + right + Math.max(1, props.points.length - 1) * 78));
+const absenceColumnWidth = computed(() => props.points.length <= 1
+  ? 48
+  : Math.min(48, ((width.value - left - right) / (props.points.length - 1)) * 0.62));
 const xFor = (index: number): number => props.points.length === 1
   ? left + (width.value - left - right) / 2
   : left + index * ((width.value - left - right) / (props.points.length - 1));
@@ -95,6 +98,15 @@ const shortLabel = (name: string): string => name.length > 14 ? `${name.slice(0,
         role="img"
         :aria-label="`Progression de ${studentName} en dictée, de 0 à 100 pour cent`"
       >
+        <rect
+          v-for="point in chartPoints.filter((item) => item.absent)"
+          :key="`absence-column-${point.id}`"
+          class="dictation-chart-absence-column"
+          :x="point.x - absenceColumnWidth / 2"
+          :y="top"
+          :width="absenceColumnWidth"
+          :height="plotHeight"
+        />
         <g
           v-for="tick in ticks"
           :key="tick"
@@ -138,6 +150,13 @@ const shortLabel = (name: string): string => name.length > 14 ? `${name.slice(0,
           >
             <title>{{ point.name }} · {{ point.rate.toFixed(2) }} % · Niveau {{ point.level }}</title>
           </circle>
+          <text
+            v-if="point.absent"
+            class="dictation-chart-absence-label"
+            :x="point.x"
+            :y="top + plotHeight / 2"
+            :transform="`rotate(-90 ${point.x} ${top + plotHeight / 2})`"
+          >Absent</text>
           <text
             class="dictation-chart-x-label"
             :x="point.x"

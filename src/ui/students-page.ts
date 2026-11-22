@@ -29,6 +29,7 @@ export interface StudentDictationPointSnapshot {
   id: string;
   name: string;
   rate: number | null;
+  absent: boolean;
   level: DictationLevel;
 }
 
