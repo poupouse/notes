@@ -129,15 +129,9 @@ const dictationChart = (dictations: StudentReportDictation[]): string => {
   }).join('');
   const numeric = dictations.map((dictation, index) => ({ dictation, index }))
     .filter((item): item is { dictation: StudentReportDictation & { result: number }; index: number } => typeof item.dictation.result === 'number');
-  const segments: Array<typeof numeric> = [];
-  numeric.forEach((item) => {
-    const current = segments[segments.length - 1];
-    if (!current || current[current.length - 1].index !== item.index - 1) segments.push([item]);
-    else current.push(item);
-  });
-  const lines = segments.map((segment) => segment.length > 1
-    ? `<polyline points="${segment.map(({ dictation, index }) => `${xFor(index)},${yFor(dictation.result)}`).join(' ')}" class="line-result"/>`
-    : '').join('');
+  const lines = numeric.length > 1
+    ? `<polyline points="${numeric.map(({ dictation, index }) => `${xFor(index)},${yFor(dictation.result)}`).join(' ')}" class="line-result"/>`
+    : '';
   const points = numeric.map(({ dictation, index }) =>
     `<circle cx="${xFor(index)}" cy="${yFor(dictation.result)}" r="4" class="line-point"/><text x="${xFor(index)}" y="${yFor(dictation.result) - 9}" text-anchor="middle" class="line-value">${Math.round(dictation.result)} %</text>`).join('');
   let trend = '';

@@ -37,15 +37,6 @@ const chartPoints = computed<ChartPoint[]>(() => props.points.map((point, index)
 const numericPoints = computed(() => chartPoints.value.filter(
   (point): point is ChartPoint & { rate: number; y: number } => point.rate !== null && point.y !== undefined,
 ));
-const segments = computed(() => {
-  const result: Array<Array<ChartPoint & { rate: number; y: number }>> = [];
-  numericPoints.value.forEach((point) => {
-    const current = result[result.length - 1];
-    if (!current || current[current.length - 1].index !== point.index - 1) result.push([point]);
-    else current.push(point);
-  });
-  return result.filter((segment) => segment.length > 1);
-});
 const trend = computed(() => {
   const points = numericPoints.value;
   if (points.length < 2) return undefined;
@@ -130,10 +121,9 @@ const shortLabel = (name: string): string => name.length > 14 ? `${name.slice(0,
           :y2="trend.y2"
         />
         <polyline
-          v-for="(segment, index) in segments"
-          :key="index"
+          v-if="numericPoints.length > 1"
           class="dictation-chart-line"
-          :points="segment.map((point) => `${point.x},${point.y}`).join(' ')"
+          :points="numericPoints.map((point) => `${point.x},${point.y}`).join(' ')"
         />
         <template
           v-for="point in chartPoints"
