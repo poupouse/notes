@@ -2,6 +2,7 @@ export interface CeintureLevelSnapshot {
   id: string;
   name: string;
   sortOrder: number;
+  color: string;
   competencyCode?: string;
   competencyLabel?: string;
 }

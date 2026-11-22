@@ -1,9 +1,18 @@
+import type { CeintureLevel } from '../domain';
+
 export interface AppModalOption {
   value: string | number;
   label: string;
 }
 
 export type AppModalField =
+  | {
+    kind: 'ceinture-levels';
+    name: string;
+    levels: CeintureLevel[];
+    competencyOptions: AppModalOption[];
+    achievementCounts: Record<string, number>;
+  }
   | {
     kind: 'input';
     name: string;

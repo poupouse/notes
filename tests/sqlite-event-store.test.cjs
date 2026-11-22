@@ -14,6 +14,7 @@ const compiled = ts.transpileModule(fs.readFileSync(sourcePath, 'utf8'), {
 const storeModule = new Module(sourcePath, module);
 storeModule._compile(compiled, sourcePath);
 const { SqliteEventStore } = storeModule.exports;
+const canonicalState = state => ({ ...state, ceintureCategories: state.ceintureCategories.slice().sort((a, b) => a.id.localeCompare(b.id)) });
 
 for (const interrupted of [false, true]) {
   test(`migration preserves history and belt results (interrupted: ${interrupted})`, (t) => {
@@ -45,13 +46,23 @@ for (const interrupted of [false, true]) {
     assert.equal(state.students[0].firstName, 'Après');
     assert.deepEqual(state.dictations, []);
     state.competencies.push({ id: 'tables', subjectId: 'maths', name: 'Tables', nationalEducationNumber: 'C1' });
-    state.ceintureCategories.push({ id: 'belt', name: 'Calcul', levels: [{ id: 'white', name: 'blanche', sortOrder: 0, competencyId: 'tables' }], createdAt: '2026-01-04' });
+    state.ceintureCategories.push({ id: 'belt', name: 'Calcul', levels: [
+      { id: 'white', name: 'blanche', color: '#ffffff', sortOrder: 0, competencyId: 'tables' },
+      { id: 'blue', name: 'bleue', color: '#1122ff', sortOrder: 1 },
+    ], createdAt: '2026-01-04' });
+    state.ceintureCategories.push({ id: 'other', name: 'Tables', levels: [{ id: 'gold', name: 'or', color: '#d6b43c', sortOrder: 0 }], createdAt: '2026-01-04' });
     state.ceintureAchievements.push({ studentId: 'student-1', categoryId: 'belt', levelId: 'white', updatedAt: '2026-01-04' });
     state.competencyStatuses.push({ studentId: 'student-1', competencyId: 'tables', status: 'validated', updatedAt: '2026-01-04' });
     store.replaceSnapshot(state);
     store.close();
     store = new SqliteEventStore(databasePath);
-    assert.deepEqual(store.loadSnapshot(), state);
+    assert.deepEqual(canonicalState(store.loadSnapshot()), canonicalState(state));
+    state.ceintureCategories[0].levels.pop();
+    state.ceintureCategories[0].levels[0].color = '#abcdef';
+    store.replaceSnapshot(state);
+    store.close();
+    store = new SqliteEventStore(databasePath);
+    assert.deepEqual(canonicalState(store.loadSnapshot()), canonicalState(state));
     state.ceintureAchievements = [];
     store.replaceSnapshot(state);
     store.close();

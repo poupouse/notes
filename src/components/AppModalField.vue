@@ -3,6 +3,7 @@ import InputText from 'primevue/inputtext';
 import Textarea from 'primevue/textarea';
 
 import type { AppModalField } from '../ui/app-modal';
+import CeintureLevelsField from './CeintureLevelsField.vue';
 
 defineOptions({ name: 'AppModalField' });
 
@@ -82,6 +83,10 @@ defineProps<{
   >
     {{ field.text }}
   </p>
+  <CeintureLevelsField
+    v-else-if="field.kind === 'ceinture-levels'"
+    :field="field"
+  />
   <div
     v-else
     :class="field.className"

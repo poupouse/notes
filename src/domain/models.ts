@@ -104,6 +104,8 @@ export interface CeintureLevel {
   id: CeintureLevelId;
   name: string;
   sortOrder: number;
+  /** Hex RGB color. Older levels use the original palette until edited. */
+  color?: string;
   /** Optional competency validated when this level is checked. */
   competencyId?: CompetencyId;
 }

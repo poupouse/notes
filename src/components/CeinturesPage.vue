@@ -142,7 +142,7 @@ const isAchieved = (student: CeintureStudentSnapshot, levelId: string): boolean 
                 <div class="ceinture-header">
                   <i
                     class="ceinture-color-swatch"
-                    :class="`ceinture-color-${index % 15}`"
+                    :style="{ backgroundColor: level.color }"
                   />
                   <strong>{{ level.name }}</strong>
                   <small>{{ index + 1 }}</small>
@@ -164,10 +164,10 @@ const isAchieved = (student: CeintureStudentSnapshot, levelId: string): boolean 
                 {{ student.firstName }}
               </th>
               <td
-                v-for="(level, index) in snapshot.categories.find((category) => category.selected)?.levels ?? []"
+                v-for="level in snapshot.categories.find((category) => category.selected)?.levels ?? []"
                 :key="level.id"
                 class="ceinture-check-cell"
-                :class="`ceinture-cell-${index % 15}`"
+                :style="{ backgroundColor: `${level.color}14` }"
               >
                 <label :aria-label="`${student.firstName} · ${level.name}`">
                   <input
@@ -194,7 +194,7 @@ const isAchieved = (student: CeintureStudentSnapshot, levelId: string): boolean 
         aria-hidden="true"
       ><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h8M8 16h5" /></svg></span>
       <h3>Votre première catégorie de ceintures</h3>
-      <p>Ajoutez une progression : les 15 couleurs seront proposées et leurs noms resteront modifiables.</p>
+      <p>Choisissez les ceintures de chaque catégorie : leur nombre, leur nom et leur couleur sont modifiables.</p>
       <Button
         unstyled
         class="primary-button"
