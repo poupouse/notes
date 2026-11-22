@@ -551,6 +551,27 @@ export const startApp = async (
     const competencyId = event.colDef.field;
     if (!competencyId || !state.competencies.some((item) => item.id === competencyId)) return;
 
+    if (keyboardEvent.key === 'Delete') {
+      keyboardEvent.preventDefault();
+      const option = statusOptions.find((item) => item.value === CompetencyStatus.Absent);
+      if (!option) return;
+      event.data[competencyId] = option.label;
+      storeEvaluationStatus(event.data.studentId, competencyId, option.value);
+      pendingValidatedCell = undefined;
+      if (pendingValidatedTimer !== undefined) window.clearTimeout(pendingValidatedTimer);
+      pendingValidatedTimer = undefined;
+      void saveAppState(state).catch((error: unknown) => {
+        console.error('Unable to persist evaluation status', error);
+      });
+      event.api.setGridOption('pinnedBottomRowData', [evaluationSummaryRow()]);
+      event.api.refreshCells({
+        rowNodes: [event.node],
+        columns: [competencyId, 'subjectAverage'],
+        force: true,
+      });
+      return;
+    }
+
     if ((keyboardEvent.key === '+' || keyboardEvent.key === '1+') &&
       pendingValidatedCell?.studentId === event.data.studentId &&
       pendingValidatedCell.competencyId === competencyId) {
