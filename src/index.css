@@ -30,7 +30,7 @@
 .evaluation-grid-card{max-width:1600px;margin:0 auto;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
 .grid-help{height:34px;display:flex;align-items:center;gap:12px;padding:0 12px;color:#899089;background:#fbfbf8;border-bottom:1px solid var(--line);font-size:8px}
 .grid-help strong{color:#4b554f;font-size:9px}.grid-help span:last-child{margin-left:auto;color:#77847d}
-.evaluation-grid{width:100%;height:660px}
+.evaluation-grid{width:100%;height:660px;--evaluation-focus-bg:#f8dce9;--evaluation-focus-line:#b64779}
 .evaluation-grid .ag-root-wrapper{border:0;border-radius:0}
 .evaluation-grid .ag-header-group-cell{color:#35584b;font-family:Georgia,serif;font-size:11px;font-weight:600}
 .evaluation-grid .ag-header-group-cell-label{justify-content:center}
@@ -74,6 +74,11 @@
 .evaluation-status.status-not-taken{color:#6e746e;background:#fff;border-color:#dfe2de}
 .evaluation-status.status-absent{min-width:0;padding:0;background:transparent;border:0}
 .evaluation-grid .average-cell{justify-content:center;background:#fbfcfa}
+.evaluation-grid .ag-row:not(.ag-row-pinned):has(.ag-cell:focus) :is(.student-grid-cell,.average-cell){background-color:var(--evaluation-focus-bg)}
+.evaluation-grid .ag-row:not(.ag-row-pinned):has(.student-grid-cell:focus) .ag-cell,
+.evaluation-grid .ag-row:not(.ag-row-pinned):has(.student-grid-cell:focus)::after{box-shadow:inset 0 2px var(--evaluation-focus-line),inset 0 -2px var(--evaluation-focus-line)}
+.evaluation-grid .ag-row:not(.ag-row-pinned):has(.student-grid-cell:focus) .evaluation-cell:not(.evaluation-cell-absent),
+.evaluation-grid .ag-row:not(.ag-row-pinned):has(.student-grid-cell:focus)::after{background-color:#fff4f8}
 .evaluation-grid .ag-row-pinned{color:#2f5144;background:#f0f5f2;border-top:2px solid #b9cec3;font-weight:700}
 .evaluation-grid .ag-row-pinned .ag-cell{background:#f0f5f2}
 .evaluation-grid .ag-row-pinned .student-grid-cell{font-size:11px;text-transform:uppercase;letter-spacing:.5px}
