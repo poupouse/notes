@@ -17,16 +17,45 @@ const emit = defineEmits<{
 }>();
 
 const gridHost = ref<HTMLElement>();
+const columnHighlightStyle = document.createElement('style');
+let highlightedColumnId: string | null = null;
 const updateSearch = (value: string | undefined): void => emit('search', value ?? '');
+
+const highlightCompetency = (event: FocusEvent): void => {
+  const target = event.target;
+  if (!(target instanceof Element) || !target.matches('.evaluation-cell, .evaluation-competency-header')) return;
+  const columnId = target.getAttribute('col-id');
+  if (!columnId || columnId === highlightedColumnId) return;
+  highlightedColumnId = columnId;
+
+  const column = `[col-id="${CSS.escape(columnId)}"]`;
+  const header = `.evaluation-competency-header${column}`;
+  const cell = `.evaluation-cell${column}`;
+  // Match by column ID so newly rendered cells share the highlight while scrolling.
+  columnHighlightStyle.textContent = `
+    .evaluation-grid:has(${cell}:focus, ${header}:focus) :is(${header}, .ag-row-pinned ${cell}) {
+      background-color: var(--evaluation-focus-bg);
+    }
+    .evaluation-grid:has(${header}:focus) :is(${header}, ${cell}) {
+      box-shadow: inset 2px 0 var(--evaluation-focus-line), inset -2px 0 var(--evaluation-focus-line);
+    }
+  `;
+};
 
 const mountGrid = async (): Promise<void> => {
   await nextTick();
   if (gridHost.value) emit('mount-grid', gridHost.value);
 };
 
-onMounted(mountGrid);
+onMounted(() => {
+  document.head.append(columnHighlightStyle);
+  void mountGrid();
+});
 watch(() => props.snapshot.gridRevision, mountGrid);
-onBeforeUnmount(() => emit('unmount-grid'));
+onBeforeUnmount(() => {
+  columnHighlightStyle.remove();
+  emit('unmount-grid');
+});
 </script>
 
 <template>
@@ -115,6 +144,7 @@ onBeforeUnmount(() => emit('unmount-grid'));
       <div
         ref="gridHost"
         class="evaluation-grid"
+        @focusin="highlightCompetency"
       />
     </section>
   </main>

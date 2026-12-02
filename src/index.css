@@ -36,6 +36,7 @@
 .evaluation-grid .ag-header-group-cell-label{justify-content:center}
 .evaluation-grid .evaluation-group-header,.evaluation-grid .evaluation-competency-header{color:var(--evaluation-group-ink);background:var(--evaluation-group-bg);border-color:var(--evaluation-group-border)}
 .evaluation-grid .evaluation-group-header{border-bottom:1px solid var(--evaluation-group-border);font-size:11px;letter-spacing:.15px}
+.evaluation-grid .evaluation-competency-header{cursor:pointer}
 .evaluation-grid .evaluation-competency-header .competency-grid-header-menu{color:var(--evaluation-group-ink);background:rgba(255,255,255,.52);border-color:var(--evaluation-group-border)}
 .evaluation-grid .evaluation-competency-header .competency-grid-header-menu:hover,.evaluation-grid .evaluation-competency-header .competency-grid-header-menu:focus{color:var(--evaluation-group-ink);background:rgba(255,255,255,.82);border-color:var(--evaluation-group-ink)}
 .evaluation-group-color-0{--evaluation-group-bg:#e7f2ed;--evaluation-group-ink:#285d49;--evaluation-group-border:#bdd8cb}
