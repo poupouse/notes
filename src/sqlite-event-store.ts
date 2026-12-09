@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import type { AppState } from './app-state';
 
-type StreamType = 'subject' | 'group' | 'competency' | 'student' | 'assessment' | 'dictation' | 'dictation-result' | 'ceinture-category' | 'ceinture-achievement';
+type StreamType = 'subject' | 'group' | 'competency' | 'student' | 'assessment' | 'dictation' | 'dictation-result' | 'ceinture-category' | 'ceinture-achievement' | 'fluence-session' | 'fluence-result';
 type EventType = 'upsert' | 'tombstone';
 
 interface StoredEvent {
@@ -20,6 +20,8 @@ interface PendingEvent {
 }
 
 const emptyState = (): AppState => ({
+  fluenceSessions: [],
+  fluenceResults: [],
   subjects: [],
   groups: [],
   competencies: [],
@@ -38,6 +40,8 @@ const dictationResultCellKey = (studentId: string, dictationId: string): string 
   JSON.stringify([studentId, dictationId]);
 
 const mapsFor = (state: AppState): Record<StreamType, Map<string, unknown>> => ({
+  'fluence-session': new Map((state.fluenceSessions ?? []).map((item) => [item.id, item])),
+  'fluence-result': new Map((state.fluenceResults ?? []).map((item) => [JSON.stringify([item.studentId, item.sessionId]), item])),
   subject: new Map(state.subjects.map((item) => [item.id, item])),
   group: new Map(state.groups.map((item) => [item.id, item])),
   competency: new Map(state.competencies.map((item) => [item.id, item])),
@@ -105,7 +109,7 @@ export class SqliteEventStore {
       "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'events'",
     ).all()[0]?.sql;
     if (typeof existingEventsSql === 'string' &&
-      (!existingEventsSql.includes("'dictation'") || !existingEventsSql.includes("'ceinture-category'"))) {
+      (!existingEventsSql.includes("'dictation'") || !existingEventsSql.includes("'ceinture-category'") || !existingEventsSql.includes("'fluence-session'") || !existingEventsSql.includes("'fluence-result'"))) {
       this.database.exec('BEGIN IMMEDIATE');
       try {
         this.database.exec(`
@@ -116,7 +120,7 @@ export class SqliteEventStore {
         CREATE TABLE events (
           sequence INTEGER PRIMARY KEY AUTOINCREMENT,
           stream_type TEXT NOT NULL CHECK (
-            stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result', 'ceinture-category', 'ceinture-achievement')
+            stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result', 'ceinture-category', 'ceinture-achievement', 'automatismes', 'automatisme-score', 'fluence-session', 'fluence-result')
           ),
           stream_key TEXT NOT NULL,
           event_type TEXT NOT NULL CHECK (event_type IN ('upsert', 'tombstone')),
@@ -144,7 +148,7 @@ export class SqliteEventStore {
       CREATE TABLE IF NOT EXISTS events (
         sequence INTEGER PRIMARY KEY AUTOINCREMENT,
         stream_type TEXT NOT NULL CHECK (
-          stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result', 'ceinture-category', 'ceinture-achievement')
+          stream_type IN ('subject', 'group', 'competency', 'student', 'assessment', 'dictation', 'dictation-result', 'ceinture-category', 'ceinture-achievement', 'automatismes', 'automatisme-score', 'fluence-session', 'fluence-result')
         ),
         stream_key TEXT NOT NULL,
         event_type TEXT NOT NULL CHECK (event_type IN ('upsert', 'tombstone')),
@@ -237,6 +241,8 @@ export class SqliteEventStore {
       if (payload === undefined) return;
 
       switch (event.stream_type) {
+        case 'fluence-session': snapshot.fluenceSessions.push(payload as AppState['fluenceSessions'][number]); break;
+        case 'fluence-result': snapshot.fluenceResults.push(payload as AppState['fluenceResults'][number]); break;
         case 'subject': snapshot.subjects.push(payload as AppState['subjects'][number]); break;
         case 'group': snapshot.groups.push(payload as AppState['groups'][number]); break;
         case 'competency': snapshot.competencies.push(payload as AppState['competencies'][number]); break;

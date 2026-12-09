@@ -21,6 +21,7 @@ const compile = (relativePath, dependencies = {}) => {
 
 const domain = compile('../src/domain/models.ts');
 const ceintures = compile('../src/domain/ceintures.ts');
+const fluenceFeature = { createFluenceFeature: () => ({ controller: {}, snapshot: () => ({}) }) };
 const { CompetencyStatus } = domain;
 
 test('belt links validate only the correct student and competency, without downgrading 1+', async () => {
@@ -47,6 +48,7 @@ test('belt links validate only the correct student and competency, without downg
   const { startApp } = compile('../src/app-ui.ts', {
     './domain': domain,
     './domain/ceintures': ceintures,
+    './ui/fluence-controller': fluenceFeature,
     './app-state': { loadAppState: async () => state, saveAppState: async (next) => saves.push(structuredClone(next)) },
     './student-report': {},
     'ag-grid-community': { ModuleRegistry: { registerModules() {} }, themeQuartz: { withParams() {} } },
@@ -125,6 +127,7 @@ test('variable category sizes and colors preserve surviving achievements and eva
   let error;
   const { startApp } = compile('../src/app-ui.ts', {
     './domain': domain, './domain/ceintures': ceintures,
+    './ui/fluence-controller': fluenceFeature,
     './app-state': { loadAppState: async () => state, saveAppState: async () => {} },
     './student-report': {},
     'ag-grid-community': { ModuleRegistry: { registerModules() {} }, themeQuartz: { withParams() {} } },

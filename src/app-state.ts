@@ -8,9 +8,13 @@ import type {
   Subject,
   CeintureCategory,
   StudentCeintureAchievement,
+  FluenceSession,
+  StudentFluenceResult,
 } from './domain';
 
 export interface AppState {
+  fluenceSessions: FluenceSession[];
+  fluenceResults: StudentFluenceResult[];
   subjects: Subject[];
   groups: CompetencyGroup[];
   competencies: Competency[];
@@ -28,6 +32,8 @@ const cloneInitialState = (): AppState =>
   JSON.parse(JSON.stringify(initialState)) as AppState;
 
 const initialState: AppState = {
+  fluenceSessions: [],
+  fluenceResults: [],
   subjects: [
     { id: 'subject-maths', name: 'Mathématiques' },
     { id: 'subject-french', name: 'Français' },
@@ -100,6 +106,8 @@ export const loadAppState = async (): Promise<AppState> => {
     }
 
     const state = {
+      fluenceSessions: Array.isArray(parsedState.fluenceSessions) ? parsedState.fluenceSessions : [],
+      fluenceResults: Array.isArray(parsedState.fluenceResults) ? parsedState.fluenceResults : [],
       subjects: parsedState.subjects,
       groups: parsedState.groups,
       competencies: parsedState.competencies,

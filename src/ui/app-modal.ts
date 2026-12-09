@@ -18,13 +18,14 @@ export type AppModalField =
     name: string;
     label: string;
     value?: string | number;
-    inputType?: 'text' | 'number';
+    inputType?: 'text' | 'number' | 'date';
     placeholder?: string;
     help?: string;
     required?: boolean;
     min?: number;
     max?: number;
     step?: number;
+    disabledWhenChecked?: string;
   }
   | {
     kind: 'textarea';

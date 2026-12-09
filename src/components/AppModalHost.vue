@@ -3,7 +3,7 @@ import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
-import type { AppModalRequest } from '../ui/app-modal';
+import type { AppModalField as ModalField, AppModalRequest } from '../ui/app-modal';
 import AppModalField from './AppModalField.vue';
 
 const props = defineProps<{
@@ -17,6 +17,22 @@ const emit = defineEmits<{
 }>();
 
 const form = ref<HTMLFormElement | null>(null);
+const checkboxValues = ref<Record<string, boolean>>({});
+
+const initialCheckboxValues = (fields: ModalField[]): Record<string, boolean> => {
+  const values: Record<string, boolean> = {};
+  for (const field of fields) {
+    if (field.kind === 'checkbox') values[field.name] = Boolean(field.checked);
+    if (field.kind === 'group') Object.assign(values, initialCheckboxValues(field.fields));
+  }
+  return values;
+};
+
+const updateCheckbox = ({ target }: Event): void => {
+  if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+    checkboxValues.value[target.name] = target.checked;
+  }
+};
 
 const closeOnEscape = (event: KeyboardEvent): void => {
   if (event.key !== 'Escape' || !props.request) return;
@@ -27,10 +43,11 @@ const closeOnEscape = (event: KeyboardEvent): void => {
 watch(() => props.request, async (request) => {
   window.removeEventListener('keydown', closeOnEscape);
   if (!request) return;
+  checkboxValues.value = initialCheckboxValues(request.fields);
   window.addEventListener('keydown', closeOnEscape);
   await nextTick();
   window.requestAnimationFrame(() => {
-    form.value?.querySelector<HTMLElement>('input,textarea,select,button[type="submit"]')
+    form.value?.querySelector<HTMLElement>('input:not(:disabled),textarea,select,button[type="submit"]')
       ?.focus({ preventScroll: true });
   });
 });
@@ -67,6 +84,7 @@ const submit = (event: Event): void => {
       v-if="request"
       ref="form"
       class="modal-card"
+      @change="updateCheckbox"
       @submit.prevent="submit"
     >
       <div class="modal-header">
@@ -97,6 +115,7 @@ const submit = (event: Event): void => {
             v-for="(field, index) in request.fields"
             :key="`${field.kind}-${index}`"
             :field="field"
+            :checkbox-values="checkboxValues"
           />
         </div>
         <p class="form-error">

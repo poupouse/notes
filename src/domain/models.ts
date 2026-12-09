@@ -13,6 +13,26 @@ export type DictationId = string;
 export type DictationLevel = 1 | 2 | 3;
 export type CeintureCategoryId = string;
 export type CeintureLevelId = string;
+export type FluenceGrade = 'CM1' | 'CM2' | '6e';
+
+export interface FluenceSession {
+  id: string;
+  name: string;
+  /** Local calendar date of the reading, not the date of data entry. */
+  date: string;
+  defaultGrade: FluenceGrade;
+  createdAt: IsoDateTime;
+}
+
+export interface StudentFluenceResult {
+  studentId: StudentId;
+  sessionId: string;
+  /** Grade at the time of this reading; never inferred from today's grade. */
+  grade: FluenceGrade;
+  wordsCorrect?: number;
+  absent?: boolean;
+  updatedAt: IsoDateTime;
+}
 
 /** ISO-8601 date and time, for example: 2026-08-19T14:30:00.000Z. */
 export type IsoDateTime = string;

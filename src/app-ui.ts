@@ -14,6 +14,7 @@ import {
 } from 'ag-grid-community';
 
 import { loadAppState, saveAppState, type AppState } from './app-state';
+import { createFluenceFeature } from './ui/fluence-controller';
 import { CompetencyStatus } from './domain';
 import { ceintureColor, DEFAULT_CEINTURE_LEVELS, parseCeintureLevels } from './domain/ceintures';
 import type { CeintureCategory, CeintureLevel, Competency, CompetencyGroup, Dictation, DictationLevel, Student } from './domain';
@@ -93,6 +94,8 @@ export const startApp = async (
 ): Promise<AppController> => {
 
   const state: AppState = await loadAppState();
+  state.fluenceSessions ??= [];
+  state.fluenceResults ??= [];
   let dictationDataMigrated = false;
   state.students.forEach((student) => {
     if (student.dictationLevel === undefined) {
@@ -878,6 +881,7 @@ export const startApp = async (
     options.onShellChange({
       page,
       counts: {
+        fluence: state.fluenceSessions.length,
         competencies: state.competencies.length,
         students: state.students.length,
         evaluations: state.competencyStatuses.length,
@@ -885,6 +889,7 @@ export const startApp = async (
         ceintures: state.ceintureCategories.length,
       },
     });
+    options.onFluenceChange?.(page === 'fluence' ? fluence.snapshot() : undefined);
   };
 
   const persist = (): void => {
@@ -895,6 +900,7 @@ export const startApp = async (
   };
 
   const closeModal = options.modal.close;
+  const fluence = createFluenceFeature(state, options.modal, persist, render);
   const error = options.modal.setError;
   const field = (label: string, name: string, value = '', placeholder = ''): AppModalField => ({
     kind: 'input', name, label, value, placeholder, required: true,
@@ -1323,6 +1329,7 @@ export const startApp = async (
   render();
 
   return {
+    fluence: fluence.controller,
     competencies: {
       setSearch(value) {
         competencySearch = value;
@@ -1462,6 +1469,7 @@ export const startApp = async (
       remove(studentId) {
         confirmDeletion('Supprimer cet élève ?', 'Ses notes et ses résultats seront également supprimés.', () => {
           state.students = state.students.filter((student) => student.id !== studentId);
+          state.fluenceResults = state.fluenceResults.filter((item) => item.studentId !== studentId);
           state.competencyStatuses = state.competencyStatuses.filter((item) => item.studentId !== studentId);
           state.dictationResults = state.dictationResults.filter((item) => item.studentId !== studentId);
           state.ceintureAchievements = state.ceintureAchievements.filter((item) => item.studentId !== studentId);

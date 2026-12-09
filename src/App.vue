@@ -2,6 +2,8 @@
 import { onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 
 import { startApp } from './app-ui';
+import FluencePage from './components/FluencePage.vue';
+import type { FluencePageSnapshot } from './ui/fluence-page';
 import AppModalHost from './components/AppModalHost.vue';
 import AppSidebar from './components/AppSidebar.vue';
 import CompetenciesPage from './components/CompetenciesPage.vue';
@@ -20,6 +22,7 @@ import type { StudentsPageSnapshot } from './ui/students-page';
 const shell = reactive<AppShellSnapshot>({
   page: 'competencies',
   counts: {
+    fluence: 0,
     competencies: 0,
     students: 0,
     evaluations: 0,
@@ -28,6 +31,7 @@ const shell = reactive<AppShellSnapshot>({
   },
 });
 const modalRequest = shallowRef<AppModalRequest>();
+const fluenceSnapshot = shallowRef<FluencePageSnapshot>();
 const competenciesSnapshot = shallowRef<CompetenciesPageSnapshot>();
 const dictationsSnapshot = shallowRef<DictationsPageSnapshot>();
 const ceinturesSnapshot = shallowRef<CeinturesPageSnapshot>();
@@ -103,6 +107,7 @@ const unmountEvaluationGrid = (): void => controller?.evaluations.unmountGrid();
 onMounted(async () => {
   const mountedController = await startApp({
     modal,
+    onFluenceChange(snapshot) { fluenceSnapshot.value = snapshot; },
     onShellChange(snapshot) {
       shell.page = snapshot.page;
       Object.assign(shell.counts, snapshot.counts);
@@ -155,6 +160,16 @@ onBeforeUnmount(() => {
       @edit-competency="editCompetency"
       @remove-competency="removeCompetency"
       @move-competency="moveCompetency"
+    />
+    <FluencePage
+      v-if="shell.page === 'fluence' && fluenceSnapshot"
+      :snapshot="fluenceSnapshot"
+      @search="controller?.fluence.setSearch($event)"
+      @select-student="controller?.fluence.selectStudent($event)"
+      @create="controller?.fluence.create()"
+      @edit="controller?.fluence.edit($event)"
+      @remove="controller?.fluence.remove($event)"
+      @edit-score="(studentId, sessionId) => controller?.fluence.editScore(studentId, sessionId)"
     />
     <DictationsPage
       v-if="shell.page === 'dictations' && dictationsSnapshot"

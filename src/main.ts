@@ -52,7 +52,9 @@ const isAppState = (value: unknown): value is AppState => {
     Array.isArray(candidate.dictations) &&
     Array.isArray(candidate.dictationResults) &&
     Array.isArray(candidate.ceintureCategories) &&
-    Array.isArray(candidate.ceintureAchievements);
+    Array.isArray(candidate.ceintureAchievements) &&
+    Array.isArray(candidate.fluenceSessions) &&
+    Array.isArray(candidate.fluenceResults);
 };
 
 const configureStorage = (): void => {

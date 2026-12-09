@@ -9,6 +9,7 @@ defineOptions({ name: 'AppModalField' });
 
 defineProps<{
   field: AppModalField;
+  checkboxValues: Record<string, boolean>;
 }>();
 </script>
 
@@ -28,6 +29,7 @@ defineProps<{
       :min="field.min"
       :max="field.max"
       :step="field.step"
+      :disabled="field.disabledWhenChecked ? checkboxValues[field.disabledWhenChecked] : undefined"
       autocomplete="off"
     />
     <small v-if="field.help">{{ field.help }}</small>
@@ -73,7 +75,7 @@ defineProps<{
     <input
       type="checkbox"
       :name="field.name"
-      :checked="field.checked"
+      :checked="checkboxValues[field.name]"
     >
     <span>{{ field.label }}</span>
   </label>
@@ -95,6 +97,7 @@ defineProps<{
       v-for="(child, index) in field.fields"
       :key="`${child.kind}-${index}`"
       :field="child"
+      :checkbox-values="checkboxValues"
     />
   </div>
 </template>

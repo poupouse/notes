@@ -1,13 +1,15 @@
 import type { AppModalBridge } from './app-modal';
+import type { FluencePageController, FluencePageSnapshot } from './fluence-page';
 import type { CompetenciesPageController, CompetenciesPageSnapshot } from './competencies-page';
 import type { DictationsPageController, DictationsPageSnapshot } from './dictations-page';
 import type { CeinturesPageController, CeinturesPageSnapshot } from './ceintures-page';
 import type { EvaluationsPageController, EvaluationsPageSnapshot } from './evaluations-page';
 import type { StudentsPageController, StudentsPageSnapshot } from './students-page';
 
-export type AppPage = 'competencies' | 'students' | 'evaluations' | 'dictations' | 'ceintures';
+export type AppPage = 'competencies' | 'students' | 'evaluations' | 'dictations' | 'ceintures' | 'fluence';
 
 export interface AppNavigationCounts {
+  fluence: number;
   competencies: number;
   students: number;
   evaluations: number;
@@ -21,6 +23,7 @@ export interface AppShellSnapshot {
 }
 
 export interface AppOptions {
+  onFluenceChange?: (snapshot?: FluencePageSnapshot) => void;
   onShellChange: (snapshot: AppShellSnapshot) => void;
   onCompetenciesChange: (snapshot?: CompetenciesPageSnapshot) => void;
   onDictationsChange: (snapshot?: DictationsPageSnapshot) => void;
@@ -31,6 +34,7 @@ export interface AppOptions {
 }
 
 export interface AppController {
+  fluence: FluencePageController;
   competencies: CompetenciesPageController;
   dictations: DictationsPageController;
   ceintures: CeinturesPageController;
